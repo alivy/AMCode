@@ -8,8 +8,9 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddHttpClient("amapi", c =>
-    c.BaseAddress = new Uri(builder.Configuration["DidSSO:ApiBaseUrl"]!));
+var apiBaseUrl = builder.Configuration["DidSSO:ApiBaseUrl"]
+    ?? throw new InvalidOperationException("DidSSO:ApiBaseUrl is required in configuration");
+builder.Services.AddHttpClient("amapi", c => c.BaseAddress = new Uri(apiBaseUrl));
 
 builder.Services.AddSingleton<AmApiClient>();
 
@@ -29,8 +30,8 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapControllers();
 
-using (var scope = app.Services.CreateScope())
-    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+await using (var scope = app.Services.CreateAsyncScope())
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 
 app.Run();
 
