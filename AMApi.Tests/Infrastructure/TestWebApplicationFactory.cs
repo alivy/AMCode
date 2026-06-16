@@ -14,6 +14,7 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
             cfg.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["DidSSO:ApiBaseUrl"] = "https://localhost",
+                ["DidSSO:ClientId"] = "test-client",
                 ["DidSSO:RefreshToken"] = "test-token",
                 ["Database:Path"] = _dbPath,
             }));

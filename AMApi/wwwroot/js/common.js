@@ -17,5 +17,9 @@ function formatDate(isoString) {
 }
 
 function showError(container, message) {
-    container.innerHTML = `<div class="empty-state" style="color:#d93025">${message}</div>`;
+    const div = document.createElement('div');
+    div.className = 'empty-state';
+    div.style.color = '#d93025';
+    div.textContent = message;
+    container.replaceChildren(div);
 }

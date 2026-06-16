@@ -51,9 +51,10 @@ public class AmApiClient(IHttpClientFactory httpClientFactory, IConfiguration co
 
         if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
         {
-            // Token was revoked server-side; clear cache and retry once
-            _accessToken = null;
-            _tokenExpiry = DateTime.MinValue;
+            // Token was revoked server-side; clear cache under lock and retry once
+            await _tokenLock.WaitAsync();
+            try { _accessToken = null; _tokenExpiry = DateTime.MinValue; }
+            finally { _tokenLock.Release(); }
             await EnsureTokenAsync();
             response = await SendWithTokenAsync(path);
         }
