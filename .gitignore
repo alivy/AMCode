@@ -12,3 +12,4 @@ publish/
 appsettings.*.local.json
 TestResults/
 *.nupkg
+.claude/
