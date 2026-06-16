@@ -7,3 +7,8 @@ AMApi/DB/*.db
 AMApi/DB/*.db-shm
 AMApi/DB/*.db-wal
 publish/
+.env
+*.secrets.json
+appsettings.*.local.json
+TestResults/
+*.nupkg
