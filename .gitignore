@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+AMApi/DB/*.db
+AMApi/DB/*.db-shm
+AMApi/DB/*.db-wal
+publish/
