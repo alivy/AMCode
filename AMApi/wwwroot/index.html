@@ -5,30 +5,112 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AM 数据分析中心</title>
     <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .header-left h1 { font-size: 22px; font-weight: 600; margin: 0; }
+        .header-left p  { font-size: 13px; opacity: .8; margin: 4px 0 0; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .user-info { font-size: 13px; opacity: .9; }
+        .admin-nav { display: flex; gap: 8px; }
+        .admin-nav a { color: #fff; opacity: .85; font-size: 13px; text-decoration: none; padding: 4px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; }
+        .admin-nav a:hover { opacity: 1; background: rgba(255,255,255,.15); }
+        .btn-logout { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+        .btn-logout:hover { background: rgba(255,255,255,.25); }
+    </style>
 </head>
 <body>
     <div class="header">
-        <h1>AM 数据分析中心</h1>
-        <p>数据分析工具统一入口</p>
-    </div>
-    <div class="container">
-        <!--
-        新增功能模块时，在此添加卡片，例：
-        <div class="category">
-            <div class="category-title">订单分析</div>
-            <div class="tool-grid">
-                <a class="tool-card" href="/pages/order-analysis.html">
-                    <div class="card-icon" style="background:#e3f2fd;color:#1a73e8">📦</div>
-                    <div class="card-title">订单分析</div>
-                    <div class="card-desc">描述文字</div>
-                    <span class="card-tag tag-available">可用</span>
-                </a>
-            </div>
+        <div class="header-left">
+            <h1>AM 数据分析中心</h1>
+            <p>数据分析工具统一入口</p>
         </div>
-        -->
-        <div class="empty-state">暂无功能模块，后续按需添加</div>
+        <div class="header-right">
+            <span class="user-info" id="userInfo"></span>
+            <div class="admin-nav" id="adminNav" style="display:none">
+                <a href="/admin/users.html">用户管理</a>
+                <a href="/admin/permissions.html">权限管理</a>
+            </div>
+            <button class="btn-logout" onclick="logout()">退出</button>
+        </div>
+    </div>
+    <div class="container" id="mainContent">
+        <div class="empty-state">加载中...</div>
     </div>
     <div class="footer">AM Data Platform · Powered by ASP.NET Core</div>
     <script src="/js/common.js"></script>
+    <script>
+        const PAGE_STYLES = {
+            'order-analysis':   { color: '#e3f2fd', text: '#1a73e8' },
+            'inventory-report': { color: '#f3e5f5', text: '#7b1fa2' },
+            'user-behavior':    { color: '#e8f5e9', text: '#2e7d32' },
+            'revenue-trend':    { color: '#fff3e0', text: '#e65100' },
+            'logistics-track':  { color: '#fce4ec', text: '#c62828' },
+        };
+
+        const user = requireAuth();
+        if (user) {
+            document.getElementById('userInfo').textContent = user.username;
+            if (user.role === 'Admin') {
+                document.getElementById('adminNav').style.display = 'flex';
+            }
+            loadPages(user);
+        }
+
+        async function loadPages(user) {
+            const container = document.getElementById('mainContent');
+            try {
+                const allPages = await apiFetch('/api/permissions/pages');
+                let visibleKeys;
+                if (user.role === 'Admin') {
+                    visibleKeys = allPages.map(p => p.key);
+                } else {
+                    const perms = await apiFetch(`/api/permissions/users/${user.id}`);
+                    visibleKeys = perms.pageKeys;
+                }
+
+                const visible = allPages.filter(p => visibleKeys.includes(p.key));
+                if (visible.length === 0) {
+                    container.innerHTML = '<div class="empty-state">暂无可访问的功能模块</div>';
+                    return;
+                }
+
+                const grid = document.createElement('div');
+                grid.className = 'tool-grid';
+                visible.forEach(p => {
+                    const style = PAGE_STYLES[p.key] ?? { color: '#f5f5f5', text: '#555' };
+                    const a = document.createElement('a');
+                    a.className = 'tool-card';
+                    a.href = `/pages/${p.key}.html`;
+
+                    const icon = document.createElement('div');
+                    icon.className = 'card-icon';
+                    icon.style.background = style.color;
+                    icon.style.color = style.text;
+                    icon.textContent = p.icon;
+
+                    const title = document.createElement('div');
+                    title.className = 'card-title';
+                    title.textContent = p.name;
+
+                    const tag = document.createElement('span');
+                    tag.className = 'card-tag tag-available';
+                    tag.textContent = '可用';
+
+                    a.append(icon, title, tag);
+                    grid.appendChild(a);
+                });
+
+                const category = document.createElement('div');
+                category.className = 'category';
+                const catTitle = document.createElement('div');
+                catTitle.className = 'category-title';
+                catTitle.textContent = '功能模块';
+                category.append(catTitle, grid);
+                container.replaceChildren(category);
+            } catch (e) {
+                showError(container, '加载页面列表失败: ' + e.message);
+            }
+        }
+    </script>
 </body>
 </html>
