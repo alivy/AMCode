@@ -6,45 +6,111 @@
     <title>权限管理 — AM 数据分析中心</title>
     <link rel="stylesheet" href="/css/common.css">
     <style>
-        .page-header { background: linear-gradient(135deg,#1a73e8,#0d47a1); color:#fff; padding:20px 32px; display:flex; align-items:center; justify-content:space-between; }
-        .page-header h1 { font-size:18px; font-weight:600; margin:0; }
-        .back-link { color:#fff; opacity:.8; text-decoration:none; font-size:13px; }
-        .back-link:hover { opacity:1; }
-        .two-col { display:grid; grid-template-columns:240px 1fr; gap:20px; align-items:start; }
-        .panel { background:#fff; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.1); overflow:hidden; }
-        .panel-title { font-size:13px; color:#555; padding:12px 16px; border-bottom:1px solid #f0f0f0; font-weight:600; background:#fafafa; }
-        .user-item { padding:10px 16px; font-size:13px; cursor:pointer; border-bottom:1px solid #f5f5f5; display:flex; justify-content:space-between; align-items:center; }
-        .user-item:last-child { border-bottom:none; }
-        .user-item:hover { background:#f8f9fa; }
-        .user-item.selected { background:#e8f0fe; color:#1a73e8; font-weight:500; }
-        .badge-admin { background:#e8f0fe; color:#1a73e8; padding:1px 6px; border-radius:3px; font-size:11px; }
-        .badge-user  { background:#f5f5f5; color:#999; padding:1px 6px; border-radius:3px; font-size:11px; }
-        .perm-list { padding:16px; }
-        .perm-item { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #f5f5f5; }
-        .perm-item:last-child { border-bottom:none; }
-        .perm-item input[type=checkbox] { width:16px; height:16px; cursor:pointer; accent-color:#1a73e8; flex-shrink:0; }
-        .perm-label { font-size:14px; cursor:pointer; flex:1; display:flex; align-items:center; gap:8px; }
-        .perm-icon { font-size:18px; }
-        .perm-key { font-size:11px; color:#bbb; font-family:monospace; margin-left:auto; }
-        .saving { font-size:11px; color:#1a73e8; width:40px; text-align:right; }
-        .no-selection { text-align:center; padding:48px 24px; color:#bbb; font-size:14px; }
-        .admin-note { padding:16px 20px; color:#1a73e8; font-size:13px; background:#e8f0fe; margin:16px; border-radius:6px; }
+        .two-col {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        .user-item {
+            padding: 10px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background .1s;
+        }
+        .user-item:last-child { border-bottom: none; }
+        .user-item:hover { background: var(--bg-hover); }
+        .user-item.selected {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .user-item.selected .badge-user { background: var(--primary-light); color: var(--primary); }
+        .perm-list { padding: 8px 0; }
+        .perm-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-light);
+            transition: background .1s;
+        }
+        .perm-item:last-child { border-bottom: none; }
+        .perm-item:hover { background: var(--bg-hover); }
+        .perm-item input[type=checkbox] {
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+            border: none;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        .perm-item input[type=checkbox]:focus { box-shadow: none; }
+        .perm-label {
+            font-size: 13px;
+            cursor: pointer;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+        .perm-icon { font-size: 16px; }
+        .perm-key {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: monospace;
+            margin-left: auto;
+        }
+        .saving {
+            font-size: 11px;
+            color: var(--primary);
+            width: 36px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .no-selection {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        .admin-note {
+            margin: 16px 20px;
+            padding: 12px 14px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            border: 1px solid #BFCEFF;
+        }
     </style>
 </head>
 <body>
     <div class="page-header">
         <h1>权限管理</h1>
-        <a class="back-link" href="/">← 返回首页</a>
+        <a class="back-link" href="/">← 返回工作台</a>
     </div>
+
     <div class="container">
         <div class="two-col">
             <div class="panel">
-                <div class="panel-title">选择用户</div>
-                <div id="userList"><div style="padding:16px;font-size:13px;color:#bbb">加载中...</div></div>
+                <div class="panel-header">用户列表</div>
+                <div id="userList">
+                    <div style="padding:16px;font-size:13px;color:var(--text-muted)">加载中...</div>
+                </div>
             </div>
             <div class="panel">
-                <div class="panel-title">页面权限</div>
-                <div id="permPanel"><div class="no-selection">← 先选择一个用户</div></div>
+                <div class="panel-header">页面权限</div>
+                <div id="permPanel">
+                    <div class="no-selection">← 先选择一个用户</div>
+                </div>
             </div>
         </div>
     </div>
@@ -68,7 +134,7 @@
         function renderUserList(users) {
             const container = document.getElementById('userList');
             if (!users || users.length === 0) {
-                container.innerHTML = '<div style="padding:16px;font-size:13px;color:#bbb">暂无用户</div>';
+                container.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--text-muted)">暂无用户</div>';
                 return;
             }
             container.replaceChildren();
@@ -79,9 +145,10 @@
 
                 const name = document.createElement('span');
                 name.textContent = u.username;
+                name.style.fontWeight = '500';
 
                 const badge = document.createElement('span');
-                badge.className = u.role === 'Admin' ? 'badge-admin' : 'badge-user';
+                badge.className = `badge ${u.role === 'Admin' ? 'badge-admin' : 'badge-user'}`;
                 badge.textContent = u.role === 'Admin' ? '管理员' : '普通';
 
                 div.append(name, badge);
@@ -104,13 +171,12 @@
             }
 
             try {
-                // Load full permissions with IDs for deletion
                 const fullPerms = await apiFetch(`/api/permissions/users/${u.id}/full`);
-                const permMap = {};  // pageKey -> permId
+                const permMap = {};
                 fullPerms.forEach(p => { permMap[p.pageKey] = p.id; });
                 renderPermList(u.id, permMap);
             } catch (e) {
-                panel.innerHTML = `<div class="no-selection" style="color:#d93025">加载失败: ${e.message}</div>`;
+                panel.innerHTML = `<div class="no-selection" style="color:var(--danger)">加载失败: ${e.message}</div>`;
             }
         }
 
@@ -167,11 +233,13 @@
                             }
                         }
                         saving.textContent = '✓';
-                        setTimeout(() => saving.textContent = '', 1500);
+                        saving.style.color = 'var(--success)';
+                        setTimeout(() => { saving.textContent = ''; saving.style.color = ''; }, 1500);
                     } catch (e) {
                         cb.checked = !cb.checked;
                         saving.textContent = '失败';
-                        setTimeout(() => saving.textContent = '', 2000);
+                        saving.style.color = 'var(--danger)';
+                        setTimeout(() => { saving.textContent = ''; saving.style.color = ''; }, 2000);
                     }
                     cb.disabled = false;
                 });

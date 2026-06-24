@@ -6,45 +6,124 @@
     <title>AM 数据分析中心</title>
     <link rel="stylesheet" href="/css/common.css">
     <style>
-        .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-        .header-left h1 { font-size: 22px; font-weight: 600; margin: 0; }
-        .header-left p  { font-size: 13px; opacity: .8; margin: 4px 0 0; }
-        .header-right { display: flex; align-items: center; gap: 12px; }
-        .user-info { font-size: 13px; opacity: .9; }
-        .admin-nav { display: flex; gap: 8px; }
-        .admin-nav a { color: #fff; opacity: .85; font-size: 13px; text-decoration: none; padding: 4px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; }
-        .admin-nav a:hover { opacity: 1; background: rgba(255,255,255,.15); }
-        .btn-logout { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
-        .btn-logout:hover { background: rgba(255,255,255,.25); }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-brand-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .header-brand h1 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 10px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .admin-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .admin-nav a {
+            display: flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 12px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            transition: color .15s, border-color .15s, background .15s;
+        }
+        .admin-nav a:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .page-title {
+            padding: 24px 32px 0;
+        }
+        .page-title h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
     </style>
 </head>
 <body>
     <div class="header">
-        <div class="header-left">
+        <div class="header-brand">
+            <div class="header-brand-icon">A</div>
             <h1>AM 数据分析中心</h1>
-            <p>数据分析工具统一入口</p>
         </div>
         <div class="header-right">
-            <span class="user-info" id="userInfo"></span>
+            <div class="user-chip" id="userInfo"></div>
             <div class="admin-nav" id="adminNav" style="display:none">
                 <a href="/admin/users.html">用户管理</a>
                 <a href="/admin/permissions.html">权限管理</a>
             </div>
-            <button class="btn-logout" onclick="logout()">退出</button>
+            <button class="btn btn-default" onclick="logout()">退出登录</button>
         </div>
     </div>
+
+    <div class="page-title">
+        <h2>工作台</h2>
+        <p>选择功能模块开始分析</p>
+    </div>
+
     <div class="container" id="mainContent">
         <div class="empty-state">加载中...</div>
     </div>
     <div class="footer">AM Data Platform · Powered by ASP.NET Core</div>
+
     <script src="/js/common.js"></script>
     <script>
         const PAGE_STYLES = {
-            'order-analysis':   { color: '#e3f2fd', text: '#1a73e8' },
-            'inventory-report': { color: '#f3e5f5', text: '#7b1fa2' },
-            'user-behavior':    { color: '#e8f5e9', text: '#2e7d32' },
-            'revenue-trend':    { color: '#fff3e0', text: '#e65100' },
-            'logistics-track':  { color: '#fce4ec', text: '#c62828' },
+            'order-analysis':   { bg: '#EEF3FF', color: '#1664FF' },
+            'inventory-report': { bg: '#F3E8FF', color: '#7C3AED' },
+            'user-behavior':    { bg: '#E6F9F0', color: '#06A561' },
+            'revenue-trend':    { bg: '#FFF7E6', color: '#D97706' },
+            'logistics-track':  { bg: '#FEE2E2', color: '#DC2626' },
         };
 
         const user = requireAuth();
@@ -77,15 +156,15 @@
                 const grid = document.createElement('div');
                 grid.className = 'tool-grid';
                 visible.forEach(p => {
-                    const style = PAGE_STYLES[p.key] ?? { color: '#f5f5f5', text: '#555' };
+                    const style = PAGE_STYLES[p.key] ?? { bg: '#F7F8FA', color: '#646A73' };
                     const a = document.createElement('a');
                     a.className = 'tool-card';
                     a.href = `/pages/${p.key}.html`;
 
                     const icon = document.createElement('div');
                     icon.className = 'card-icon';
-                    icon.style.background = style.color;
-                    icon.style.color = style.text;
+                    icon.style.background = style.bg;
+                    icon.style.color = style.color;
                     icon.textContent = p.icon;
 
                     const title = document.createElement('div');
